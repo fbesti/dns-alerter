@@ -1,0 +1,21 @@
+# config/blackbox.yml
+modules:
+  dns_plex_bigpapa_work:
+    prober: dns
+    timeout: 5s
+    dns:
+      transport_protocol: "udp"  # or "tcp"
+      preferred_ip_protocol: "ip4"
+      query_name: "plex.bigpapa.work"
+      query_type: "A"  # Can be A, AAAA, MX, TXT, etc.
+      valid_rcodes:
+        - NOERROR
+      recursion_desired: true
+  
+  # You can also add other DNS checks
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      method: GET

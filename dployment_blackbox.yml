@@ -1,0 +1,74 @@
+# blackbox-exporter.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blackbox-exporter
+  template:
+    metadata:
+      labels:
+        app: blackbox-exporter
+    spec:
+      containers:
+      - name: blackbox-exporter
+        image: quay.io/prometheus/blackbox-exporter:latest
+        ports:
+        - containerPort: 9115
+        args:
+        - "--config.file=/config/blackbox.yml"
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        configMap:
+          name: blackbox-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: blackbox-exporter
+  ports:
+  - port: 9115
+    targetPort: 9115
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blackbox-config
+  namespace: monitoring
+data:
+  blackbox.yml: |
+    modules:
+      dns_azure_vnet:
+        prober: dns
+        timeout: 5s
+        dns:
+          transport_protocol: "udp"
+          preferred_ip_protocol: "ip4"
+          query_name: "plex.bigpapa.work"
+          query_type: "A"
+          valid_rcodes:
+            - NOERROR
+          recursion_desired: true
+
+      dns_azure_vnet_1:
+        prober: dns
+        timeout: 5s
+        dns:
+          transport_protocol: "udp"
+          preferred_ip_protocol: "ip4"
+          query_name: "google.com"
+          query_type: "A"
+          valid_rcodes:
+            - NOERROR
+          recursion_desired: true
